@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const FIELD =
   'rounded-md border border-[#27272a] bg-[#18181b] px-3 py-1.5 text-sm text-[#fafafa] outline-none focus:border-[#7c3aed]'
@@ -11,14 +11,28 @@ interface SearchInputProps {
   placeholder: string
 }
 
-/** Text field that reports changes 300 ms after the user stops typing. */
+/**
+ * Text field that reports changes 300 ms after the user stops typing.
+ * Values this component already sent are remembered, so a late URL update that echoes an
+ * older send does not overwrite what the user has typed since. Other URL changes
+ * (e.g. a filter reset) are copied into the field.
+ */
 export function SearchInput({ value, onChange, placeholder }: SearchInputProps) {
   const [text, setText] = useState(value)
+  const sent = useRef<string[]>([])
 
-  useEffect(() => setText(value), [value])
+  useEffect(() => {
+    const idx = sent.current.indexOf(value)
+    if (idx >= 0) sent.current.splice(0, idx + 1)
+    else setText(value)
+  }, [value])
+
   useEffect(() => {
     if (text === value) return
-    const t = setTimeout(() => onChange(text), 300)
+    const t = setTimeout(() => {
+      sent.current.push(text)
+      onChange(text)
+    }, 300)
     return () => clearTimeout(t)
   }, [text, value, onChange])
 

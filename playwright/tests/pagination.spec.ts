@@ -86,3 +86,33 @@ test('status filter narrows the list', async () => {
 test.afterAll(async () => {
   await page.context().close()
 })
+
+test('search box keeps characters typed while a navigation is still in flight', async () => {
+  // Slow down soft navigations so the URL update lands after the next keystroke.
+  await page.route(/_rsc=/, async (route) => {
+    await new Promise((r) => setTimeout(r, 250))
+    await route.continue()
+  })
+  await page.goto('/incidents')
+  const box = page.getByPlaceholder('Поиск по заголовку')
+  await box.fill('')
+  // Record every value the input ever shows: it must only grow while the user types.
+  await page.evaluate(() => {
+    ;(window as any).__vals = []
+    setInterval(() => {
+      const input = document.querySelector('input[placeholder="Поиск по заголовку"]') as HTMLInputElement | null
+      if (input) (window as any).__vals.push(input.value)
+    }, 20)
+  })
+  await box.pressSequentially('abcd', { delay: 450 })
+  await page.waitForTimeout(2500)
+  const vals: string[] = await page.evaluate(() => (window as any).__vals)
+  for (let i = 1; i < vals.length; i++) {
+    expect(vals[i].length, `value regressed from "${vals[i - 1]}" to "${vals[i]}"`).toBeGreaterThanOrEqual(
+      vals[i - 1].length
+    )
+  }
+  await expect(box).toHaveValue('abcd')
+  await expect(page).toHaveURL(/q=abcd/)
+  await page.unroute(/_rsc=/)
+})
