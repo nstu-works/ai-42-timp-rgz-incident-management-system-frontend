@@ -60,8 +60,8 @@ export function IncidentForm({ defaultValues, incidentId }: IncidentFormProps) {
 
   const { data: locationsData } = useListLocationsV1LocationsGet()
   const { data: categoriesData } = useListCategoriesV1CategoriesGet()
-  const { data: usersData } = useListUsersV1UsersGet()
-  const { data: vulnsData } = useListVulnerabilitiesV1VulnerabilitiesGet()
+  const { data: usersData } = useListUsersV1UsersGet({ size: 100 }) // dropdown needs all users; API caps size at 100
+  const { data: vulnsData } = useListVulnerabilitiesV1VulnerabilitiesGet({ size: 100 }) // dropdown needs all items; API caps size at 100
 
   const locations = (locationsData as any)?.data?.data ?? []
   const categories = (categoriesData as any)?.data?.data ?? []

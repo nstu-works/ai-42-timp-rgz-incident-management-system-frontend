@@ -1,22 +1,35 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { AuditLogTable, AuditLogRow } from '@/components/audit/AuditLogTable'
 import { useRole } from '@/hooks/useRole'
+import { Pagination } from '@/components/shared/Pagination'
+import { getPageMeta, usePageParams } from '@/hooks/usePageParams'
 import {
   useListLogV1IncidentLogGet,
   useGetLogByIncidentV1IncidentLogIncidentIdGet,
 } from '@/api/generated/incident-log/incident-log'
 
 export default function AuditPage() {
+  return (
+    <Suspense>
+      <AuditContent />
+    </Suspense>
+  )
+}
+
+function AuditContent() {
   const { canViewAudit } = useRole()
   const [filterInput, setFilterInput] = useState('')
   const [activeFilter, setActiveFilter] = useState('')
 
-  const allLogsQuery = useListLogV1IncidentLogGet({
-    query: { enabled: canViewAudit && !activeFilter },
-  })
+  const { page, size, setPage, setSize } = usePageParams()
+  const allLogsQuery = useListLogV1IncidentLogGet(
+    { page, size },
+    { query: { enabled: canViewAudit && !activeFilter } }
+  )
+  const meta = getPageMeta(allLogsQuery.data)
 
   const filteredLogsQuery = useGetLogByIncidentV1IncidentLogIncidentIdGet(activeFilter, {
     query: { enabled: canViewAudit && !!activeFilter },
@@ -76,6 +89,16 @@ export default function AuditPage() {
         </div>
 
         <AuditLogTable data={logs} isLoading={isLoading} />
+        {!activeFilter && (
+          <Pagination
+            page={page}
+            size={size}
+            total={meta?.total ?? 0}
+            pages={meta?.pages ?? 0}
+            onPageChange={setPage}
+            onSizeChange={setSize}
+          />
+        )}
       </div>
     </PageContainer>
   )
