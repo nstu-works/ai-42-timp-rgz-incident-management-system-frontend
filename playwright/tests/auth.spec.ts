@@ -18,12 +18,15 @@ test.describe('Аутентификация', () => {
   })
 
   test('логин с неверным паролем → сообщение об ошибке', async ({ browser }) => {
-    const ctx = await browser.newContext()
+    const ctx = await browser.newContext({ storageState: undefined })
     const page = await ctx.newPage()
     await page.goto(`${BASE}/login`)
     await page.fill('input[type="email"]', process.env.ADMIN_EMAIL!)
     await page.fill('input[type="password"]', 'wrong-password-xyz-99')
     await page.click('button[type="submit"]')
+    await expect(page.getByText('Неверный email или пароль')).toBeVisible()
+    // the 401 interceptor must not reload the page and wipe the message
+    await page.waitForTimeout(1500)
     await expect(page.getByText('Неверный email или пароль')).toBeVisible()
     await ctx.close()
   })
