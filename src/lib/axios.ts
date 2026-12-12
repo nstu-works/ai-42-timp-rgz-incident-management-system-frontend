@@ -33,7 +33,8 @@ axiosInstance.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config
-    if (error.response?.status !== 401 || (original as any)._retry) {
+    const isAuthCall = /\/v1\/auth\/(login|register|refresh)$/.test(original?.url ?? '')
+    if (error.response?.status !== 401 || (original as any)._retry || isAuthCall) {
       return Promise.reject(error)
     }
 
