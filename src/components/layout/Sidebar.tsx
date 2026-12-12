@@ -17,7 +17,7 @@ import type { UserRole } from '@/types'
 import {
   getGetGuestCountV1UsersGuestCountGetQueryKey,
   getGuestCountV1UsersGuestCountGet,
-} from '@/api/generated/users/users'
+} from '@/api/guest'
 import { useQuery } from '@tanstack/react-query'
 
 const NAV_ITEMS: {

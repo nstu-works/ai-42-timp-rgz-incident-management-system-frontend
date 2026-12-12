@@ -8,9 +8,11 @@ import { EmptyState } from '@/components/shared/EmptyState'
 import { useRole } from '@/hooks/useRole'
 import {
   useListUsersV1UsersGet,
+} from '@/api/generated/users/users'
+import {
   getGetGuestCountV1UsersGuestCountGetQueryKey,
   useApproveUserV1UsersUserIdApprovePost,
-} from '@/api/generated/users/users'
+} from '@/api/guest'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -32,7 +34,7 @@ export default function PendingUsersPage() {
   const queryClient = useQueryClient()
   const [selectedRoles, setSelectedRoles] = useState<Record<string, string>>({})
 
-  const { data, isLoading, refetch } = useListUsersV1UsersGet()
+  const { data, isLoading, refetch } = useListUsersV1UsersGet({ role: 'guest' as any, size: 100 })
   const approveMutation = useApproveUserV1UsersUserIdApprovePost()
 
   const allUsers = (data as any)?.data?.data ?? []
